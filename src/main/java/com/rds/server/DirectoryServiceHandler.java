@@ -12,29 +12,29 @@ public class DirectoryServiceHandler implements DirectoryService.Iface {
 
     @Override
     public List<String> listDirectory(String path) throws IOError, TException {
-        System.out.println("[SERVER] Uzak Klasör Okuma İsteği Alındı: " + path);
+        System.out.println("[SERVER] Remote Directory Read Request Received: " + path);
 
         File directory = new File(path);
 
-        // Kısmi Arıza Yönetimi: Klasörün varlığını ve tipini kontrol etme
+        // Partial Failure Management: Checking the existence and type of the folder
         if (!directory.exists()) {
-            System.err.println("[SERVER] Hata: Yol bulunamadı.");
-            throw new IOError(404, "Dosya/Klasör mevcut değil: " + path);
+            System.err.println("[SERVER] Error: Path not found.");
+            throw new IOError(404, "File/Folder does not exist: " + path);
         }
         if (!directory.isDirectory()) {
-            System.err.println("[SERVER] Hata: Yol klasör değil.");
-            // Bir klasörün içeriğini listelemesi istendi, ancak yol bir dosya.
-            throw new IOError(400, "Belirtilen yol bir klasör değil.");
+            System.err.println("[SERVER] Error: Path is not a folder.");
+            // Listing of a folder's content was requested, but the path is a file.
+            throw new IOError(400, "The specified path is not a folder.");
         }
 
         String[] contents = directory.list();
 
         if (contents == null) {
-            System.err.println("[SERVER] Hata: Okuma izni yok.");
-            throw new IOError(403, "Klasör içeriği okunamadı (erişim izni hatası).");
+            System.err.println("[SERVER] Error: No read permission.");
+            throw new IOError(403, "Could not read folder content (permission error).");
         }
 
-        // RPC Veri Modeli Dönüşümü: Java String dizisini List<String>'e çevir
+        // RPC Data Model Conversion: Converting Java String array to List<String>
         return Arrays.asList(contents);
     }
 }

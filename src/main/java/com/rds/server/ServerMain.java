@@ -10,24 +10,24 @@ import org.apache.thrift.protocol.TBinaryProtocol;
 public class ServerMain {
     public static void main(String[] args) {
         try {
-            // 1. İşleyici ve İşlemci (Processor) oluşturulur.
+            // 1. Create the Handler and Processor (Server Skeleton).
             DirectoryServiceHandler handler = new DirectoryServiceHandler();
-            // Processor, gelen RPC mesajlarını işler (Server Skeleton).
+            // The Processor processes incoming RPC messages (Server Skeleton).
             DirectoryService.Processor<DirectoryServiceHandler> processor =
                     new DirectoryService.Processor<>(handler);
 
-            // 2. Transport ve Protokol tanımlanır.
+            // 2. Define Transport and Protocol.
             TServerTransport serverTransport = new TServerSocket(9090); // Port 9090
 
             TServer.Args tArgs = new TServer.Args(serverTransport)
                     .processor(processor)
                     .protocolFactory(new TBinaryProtocol.Factory());
 
-            // TSimpleServer, basit, senkron bir sunucudur.
+            // TSimpleServer is a simple, synchronous server.
             TServer server = new TSimpleServer(tArgs);
 
-            System.out.println("Java Thrift Server 9090 portunda başladı (Senkron)...");
-            // RPC isteği gelene kadar engellenir (Synchronous Termination).
+            System.out.println("Java Thrift Server started on port 9090 (Synchronous)...");
+            // The process blocks until an RPC request comes (Synchronous Termination).
             server.serve();
         } catch (Exception e) {
             e.printStackTrace();
